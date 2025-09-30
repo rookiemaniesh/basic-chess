@@ -7,7 +7,12 @@ const path = require("path")
 const app = express();
 
 const server = http.createServer(app);
-const io = socket(server);
+const io = socket(server, {
+    cors: {
+        origin: "http://localhost:5173",
+        methods: ["GET", "POST"],
+    },
+});
 
 const chess = new Chess();
 let players={};
@@ -57,7 +62,7 @@ io.on("connection", function(uniquesocket){
         }
         else{
             console.log("Invalid move : ",move);
-            uniquesocketsocket.emit("invalidMove",move);
+            uniquesocket.emit("invalidMove",move);
         }
         }
         catch(err){
@@ -65,6 +70,9 @@ io.on("connection", function(uniquesocket){
             console.log("Invalid move : ",move);
         }
     })
+
+    // Send current board state to the newly connected client
+    uniquesocket.emit("boardState", chess.fen());
 
 });
 
